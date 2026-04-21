@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme {
+  --font-outfit: var(--font-outfit), system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  background: #f8fafc;
+}
+
+/* ── SCROLLBAR ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── ANIMATIONS ───────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounceIn {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.25); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes pulseRing {
+  0%   { box-shadow: 0 8px 32px rgba(249,115,22,0.45), 0 0 0 0 rgba(249,115,22,0.35); }
+  70%  { box-shadow: 0 8px 32px rgba(249,115,22,0.45), 0 0 0 12px rgba(249,115,22,0); }
+  100% { box-shadow: 0 8px 32px rgba(249,115,22,0.45), 0 0 0 0 rgba(249,115,22,0); }
+}
+
+.animate-fade-up    { animation: fadeUp 0.5s ease both; }
+.animate-slide-down { animation: slideDown 0.35s ease both; }
+.animate-bounce-in  { animation: bounceIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+.animate-float      { animation: float 3s ease-in-out infinite; }
+.animate-spin       { animation: spin 0.8s linear infinite; }
+.pulse-ring         { animation: pulseRing 2s ease-out infinite; }
+
+/* Stagger children */
+.stagger-children > *:nth-child(1)  { animation: fadeUp 0.4s ease both 0.05s; }
+.stagger-children > *:nth-child(2)  { animation: fadeUp 0.4s ease both 0.10s; }
+.stagger-children > *:nth-child(3)  { animation: fadeUp 0.4s ease both 0.15s; }
+.stagger-children > *:nth-child(4)  { animation: fadeUp 0.4s ease both 0.20s; }
+.stagger-children > *:nth-child(5)  { animation: fadeUp 0.4s ease both 0.25s; }
+.stagger-children > *:nth-child(6)  { animation: fadeUp 0.4s ease both 0.30s; }
+.stagger-children > *:nth-child(n+7){ animation: fadeUp 0.4s ease both 0.35s; }
+
+/* ── MENU CARD ────────────────────────────────────────────────────── */
+.menu-card {
+  background: #fff;
+  border-radius: 20px;
+  border: 1.5px solid #f1f5f9;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: default;
+}
+.menu-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 48px rgba(15,23,42,0.12);
+  border-color: #fed7aa;
+}
+
+/* ── BUTTONS ──────────────────────────────────────────────────────── */
+.btn-press {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(249,115,22,0.3);
+  transition: all 0.2s ease;
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+.add-btn:hover {
+  box-shadow: 0 6px 20px rgba(249,115,22,0.45);
+  transform: translateY(-1px);
+}
+
+/* ── QTY BADGE ────────────────────────────────────────────────────── */
+.qty-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff7ed;
+  border-radius: 12px;
+  padding: 6px 10px;
+  border: 1.5px solid #fed7aa;
+}
+.qty-btn {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.qty-btn:hover { box-shadow: 0 2px 8px rgba(249,115,22,0.4); }
+.qty-num {
+  font-weight: 800;
+  font-size: 16px;
+  color: #0f172a;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* ── CATEGORY PILLS ───────────────────────────────────────────────── */
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cat-pill-active {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(249,115,22,0.35);
+}
+.cat-pill-inactive {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.cat-pill-inactive:hover {
+  background: #e2e8f0;
+  color: #374151;
+}
+
+/* ── TOAST ────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: #0f172a;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 32px rgba(15,23,42,0.25);
+  white-space: nowrap;
+}
+.toast-show { animation: fadeUp 0.35s ease both; }
+.toast-hide { animation: slideDown 0.25s ease reverse both; }
+
+/* ── CART BAR ─────────────────────────────────────────────────────── */
+.cart-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid #f1f5f9;
+}
+
+/* ── CART DRAWER ──────────────────────────────────────────────────── */
+.cart-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15,23,42,0.45);
+  backdrop-filter: blur(4px);
+  animation: fadeUp 0.2s ease both;
+}
+.cart-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 48px rgba(15,23,42,0.2);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  animation: fadeUp 0.3s cubic-bezier(0.175,0.885,0.32,1.1) both;
+}
