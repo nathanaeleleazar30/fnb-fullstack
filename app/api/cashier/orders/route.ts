@@ -14,7 +14,7 @@ export async function GET() {
       },
       orderBy: (o, { asc }) => [asc(o.created_at)],
     })
-    console.log(activeOrders)
+
 
     return NextResponse.json({ success: true, data: activeOrders })
   } catch (error) {
