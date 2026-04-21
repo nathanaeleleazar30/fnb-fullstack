@@ -43,8 +43,8 @@ export async function POST(request: NextRequest) {
       image_url = `/storage/menus/${filename}`
     }
 
-    const [result] = await db.insert(menus).values({ category_id, name, description: description || null, price, image_url, is_available })
-    const newMenu = await db.query.menus.findFirst({ where: (m, { eq }) => eq(m.id, result.insertId) })
+    const [result] = await db.insert(menus).values({ category_id, name, description: description || null, price, image_url, is_available }).returning({ id: menus.id })
+    const newMenu = await db.query.menus.findFirst({ where: (m, { eq }) => eq(m.id, result.id) })
 
     return NextResponse.json({ success: true, message: 'Menu berhasil ditambahkan.', data: newMenu }, { status: 201 })
   } catch (error) {

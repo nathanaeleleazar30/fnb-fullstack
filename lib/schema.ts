@@ -1,77 +1,76 @@
 import {
-  mysqlTable,
-  int,
+  pgTable,
+  serial,
   varchar,
   text,
   boolean,
-  decimal,
-  datetime,
-  unique,
-} from 'drizzle-orm/mysql-core'
-import { relations } from 'drizzle-orm'
-import { sql } from 'drizzle-orm'
+  numeric,
+  timestamp,
+  integer,
+} from 'drizzle-orm/pg-core'
+import { relations, sql } from 'drizzle-orm'
 
 // ── TABLES ────────────────────────────────────────────────────────────────────
 
-export const users = mysqlTable('users', {
-  id:                int('id').primaryKey().autoincrement(),
+export const users = pgTable('users', {
+  id:                serial('id').primaryKey(),
   name:              varchar('name', { length: 255 }).notNull(),
-  email:             varchar('email', { length: 255 }).notNull(),
-  email_verified_at: datetime('email_verified_at'),
+  email:             varchar('email', { length: 255 }).notNull().unique(),
+  email_verified_at: timestamp('email_verified_at'),
   password:          varchar('password', { length: 255 }).notNull(),
   remember_token:    varchar('remember_token', { length: 100 }),
-  created_at:        datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at:        datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  created_at:        timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at:        timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
-export const tables = mysqlTable('tables', {
-  id:           int('id').primaryKey().autoincrement(),
-  table_number: int('table_number').notNull(),
-  qr_token:     varchar('qr_token', { length: 255 }),
-  created_at:   datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at:   datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+export const tables = pgTable('tables', {
+  id:           serial('id').primaryKey(),
+  table_number: integer('table_number').notNull().unique(),
+  qr_token:     varchar('qr_token', { length: 255 }).unique(),
+  created_at:   timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at:   timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
-export const categories = mysqlTable('categories', {
-  id:         int('id').primaryKey().autoincrement(),
+export const categories = pgTable('categories', {
+  id:         serial('id').primaryKey(),
   name:       varchar('name', { length: 255 }).notNull(),
-  created_at: datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at: datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  created_at: timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at: timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
-export const menus = mysqlTable('menus', {
-  id:           int('id').primaryKey().autoincrement(),
-  category_id:  int('category_id').notNull(),
+export const menus = pgTable('menus', {
+  id:           serial('id').primaryKey(),
+  category_id:  integer('category_id').notNull(),
   name:         varchar('name', { length: 100 }).notNull(),
   description:  text('description'),
-  price:        int('price').notNull(),
+  price:        integer('price').notNull(),
   image_url:    varchar('image_url', { length: 500 }),
   is_available: boolean('is_available').default(true),
-  created_at:   datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at:   datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  created_at:   timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at:   timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
-export const orders = mysqlTable('orders', {
-  id:                int('id').primaryKey().autoincrement(),
-  table_id:          int('table_id').notNull(),
+export const orders = pgTable('orders', {
+  id:                serial('id').primaryKey(),
+  table_id:          integer('table_id').notNull(),
   customer_name:     varchar('customer_name', { length: 100 }),
-  total_price:       decimal('total_price', { precision: 10, scale: 2 }).default('0'),
+  total_price:       numeric('total_price', { precision: 10, scale: 2 }).default('0'),
   status:            varchar('status', { length: 20 }).default('pending'),
   payment_status:    varchar('payment_status', { length: 20 }).default('unpaid'),
   midtrans_order_id: varchar('midtrans_order_id', { length: 255 }),
   snap_token:        text('snap_token'),
-  created_at:        datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at:        datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  created_at:        timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at:        timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
-export const orderItems = mysqlTable('order_items', {
-  id:             int('id').primaryKey().autoincrement(),
-  order_id:       int('order_id').notNull(),
-  menu_id:        int('menu_id').notNull(),
-  quantity:       int('quantity').notNull(),
-  price_at_order: decimal('price_at_order', { precision: 10, scale: 2 }).notNull(),
-  created_at:     datetime('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updated_at:     datetime('updated_at').default(sql`CURRENT_TIMESTAMP`),
+export const orderItems = pgTable('order_items', {
+  id:             serial('id').primaryKey(),
+  order_id:       integer('order_id').notNull(),
+  menu_id:        integer('menu_id').notNull(),
+  quantity:       integer('quantity').notNull(),
+  price_at_order: numeric('price_at_order', { precision: 10, scale: 2 }).notNull(),
+  created_at:     timestamp('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at:     timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`),
 })
 
 // ── RELATIONS ─────────────────────────────────────────────────────────────────

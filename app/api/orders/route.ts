@@ -40,9 +40,9 @@ export async function POST(request: NextRequest) {
       total_price:   String(totalPrice),
       status:        'pending',
       payment_status:'unpaid',
-    })
+    }).returning({ id: orders.id })
 
-    const orderId = orderResult.insertId
+    const orderId = orderResult.id
 
     // Buat order items
     for (const item of items) {
