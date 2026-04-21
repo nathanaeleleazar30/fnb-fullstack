@@ -3,7 +3,7 @@ import { jwtVerify } from 'jose';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-fnb-key-for-jwt-123';
 
-export async function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const token = request.cookies.get('auth_token')?.value;
 
   const isAuthPage = request.nextUrl.pathname === '/login';

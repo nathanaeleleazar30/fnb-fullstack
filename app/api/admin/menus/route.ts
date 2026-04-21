@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+export const dynamic = 'force-dynamic'
 import { db } from '@/lib/db'
 import { categories, menus } from '@/lib/schema'
 import { writeFile, mkdir } from 'fs/promises'
