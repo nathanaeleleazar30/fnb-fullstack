@@ -231,7 +231,13 @@ export default function HomePage() {
           >
             Lihat Menu →
           </button>
-          <p style={{ textAlign: 'center', fontSize: 13, color: '#94a3b8', marginTop: 20 }}>atau scan QR code di meja mu</p>
+          
+          <div style={{ marginTop: 24, padding: '16px 0 0', borderTop: '2px dashed #f1f5f9', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ textAlign: 'center', fontSize: 13, color: '#94a3b8', margin: 0 }}>atau scan QR code di meja mu</p>
+            <a href="/login" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px', borderRadius: 12, background: '#f8fafc', color: '#64748b', fontSize: 13, fontWeight: 700, textDecoration: 'none', border: '1px solid #e2e8f0', transition: 'all 0.2s ease' }} onMouseEnter={e => { (e.currentTarget.style.background = '#e2e8f0'); (e.currentTarget.style.color = '#334155') }} onMouseLeave={e => { (e.currentTarget.style.background = '#f8fafc'); (e.currentTarget.style.color = '#64748b') }}>
+              <span style={{ fontSize: 16 }}>🔐</span> Login Admin
+            </a>
+          </div>
         </div>
       </div>
     )

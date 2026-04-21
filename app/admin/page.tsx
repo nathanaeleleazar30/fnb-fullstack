@@ -51,6 +51,9 @@ export default function AdminPage() {
   const [editTarget, setEditTarget] = useState<Menu | null>(null)
   const [preview,    setPreview]    = useState<string | null>(null)
   const [toast,      setToast]      = useState<{ msg: string; type: string } | null>(null)
+  const [isAddingCategory, setIsAddingCategory] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState('')
+  const [addingCatLoading, setAddingCatLoading] = useState(false)
   const [form, setForm] = useState<FormState>({ category_id: '', name: '', description: '', price: '', is_available: true, image: null })
 
   useEffect(() => { fetchAll() }, [])
@@ -76,6 +79,34 @@ export default function AdminPage() {
     setForm({ category_id: '', name: '', description: '', price: '', is_available: true, image: null })
     setPreview(null)
     setEditTarget(null)
+    setIsAddingCategory(false)
+    setNewCategoryName('')
+  }
+
+  const handleAddCategory = async () => {
+    if (!newCategoryName.trim()) return
+    setAddingCatLoading(true)
+    try {
+      const res = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newCategoryName.trim() })
+      })
+      const data = await res.json()
+      if (data.success) {
+        showToast('Kategori berhasil ditambahkan!', 'success')
+        await fetchAll()
+        setForm(p => ({ ...p, category_id: String(data.data.id) }))
+        setIsAddingCategory(false)
+        setNewCategoryName('')
+      } else {
+        showToast(data.message || 'Gagal tambah kategori', 'error')
+      }
+    } catch (err) {
+      showToast('Terjadi kesalahan', 'error')
+    } finally {
+      setAddingCatLoading(false)
+    }
   }
 
   const handleEdit = (menu: Menu) => {
@@ -165,6 +196,7 @@ export default function AdminPage() {
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href="/cashier" style={{ padding: '9px 16px', borderRadius: 11, background: '#f1f5f9', color: '#374151', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>🧾 Kasir</Link>
             <Link href="/qr"      style={{ padding: '9px 16px', borderRadius: 11, background: '#f1f5f9', color: '#374151', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>📱 QR Code</Link>
+            <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login'; }} style={{ padding: '9px 16px', borderRadius: 11, background: '#fef2f2', color: '#ef4444', border: 'none', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>🚪 Keluar</button>
           </div>
         </div>
       </header>
@@ -197,11 +229,26 @@ export default function AdminPage() {
 
                 {/* Category */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#374151', marginBottom: 6 }}>Kategori</label>
-                  <select value={form.category_id} onChange={e => setForm(p => ({ ...p, category_id: e.target.value }))} style={inputStyle}>
-                    <option value="">-- Pilih Kategori --</option>
-                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <label style={{ fontSize: 13, fontWeight: 700, color: '#374151' }}>Kategori</label>
+                    <button onClick={() => setIsAddingCategory(!isAddingCategory)} type="button" style={{ fontSize: 12, color: '#f97316', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>
+                      {isAddingCategory ? 'Batal' : '+ Kategori Baru'}
+                    </button>
+                  </div>
+                  
+                  {isAddingCategory ? (
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input type="text" autoFocus value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()} placeholder="Nama Kategori Baru..." style={inputStyle} />
+                      <button type="button" onClick={handleAddCategory} disabled={addingCatLoading || !newCategoryName.trim()} style={{ background: addingCatLoading || !newCategoryName.trim() ? '#e2e8f0' : '#f97316', color: addingCatLoading || !newCategoryName.trim() ? '#94a3b8' : '#fff', border: 'none', borderRadius: 11, padding: '0 16px', fontWeight: 700, cursor: addingCatLoading || !newCategoryName.trim() ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}>
+                        Simpan
+                      </button>
+                    </div>
+                  ) : (
+                    <select value={form.category_id} onChange={e => setForm(p => ({ ...p, category_id: e.target.value }))} style={inputStyle}>
+                      <option value="">-- Pilih Kategori --</option>
+                      {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  )}
                 </div>
 
                 {/* Name */}
