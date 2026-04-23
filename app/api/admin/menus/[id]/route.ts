@@ -38,10 +38,9 @@ export async function POST(
         }
         const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
         image_url = blob.url
+      } else if (process.env.VERCEL) {
+        console.warn('Vercel Blob belum disetting. Gambar diabaikan.')
       } else {
-        if (process.env.VERCEL) {
-          return NextResponse.json({ success: false, message: 'Upload lokal tidak didukung di Vercel. Harap hubungkan Vercel Blob Storage di dashboard Vercel Anda.' }, { status: 400 })
-        }
         if (menu.image_url && !menu.image_url.startsWith('http')) {
           const oldPath = path.join(process.cwd(), 'public', menu.image_url)
           if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})

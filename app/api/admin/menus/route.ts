@@ -42,11 +42,11 @@ export async function POST(request: NextRequest) {
         // Gunakan Vercel Blob jika sudah disetting
         const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
         image_url = blob.url
+      } else if (process.env.VERCEL) {
+        // Jika di Vercel tapi belum ada Token Blob, abaikan gambar agar tidak error 500
+        console.warn('Vercel Blob belum disetting. Gambar diabaikan.')
       } else {
         // Fallback ke penyimpanan lokal (Hanya jalan di localhost)
-        if (process.env.VERCEL) {
-          return NextResponse.json({ success: false, message: 'Upload lokal tidak didukung di Vercel. Harap hubungkan Vercel Blob Storage di dashboard Vercel Anda.' }, { status: 400 })
-        }
         const bytes  = await imageFile.arrayBuffer()
         const buffer = Buffer.from(bytes)
         const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
