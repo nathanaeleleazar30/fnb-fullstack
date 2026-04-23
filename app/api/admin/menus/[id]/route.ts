@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm'
 import { writeFile, mkdir, unlink } from 'fs/promises'
 import path from 'path'
 import { existsSync } from 'fs'
+import { put, del } from '@vercel/blob'
 
 export async function POST(
   request: NextRequest,
@@ -28,18 +29,30 @@ export async function POST(
 
     let image_url = menu.image_url
     if (imageFile && imageFile.size > 0) {
-      if (menu.image_url) {
-        const oldPath = path.join(process.cwd(), 'public', menu.image_url)
-        if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
-      }
-      const bytes  = await imageFile.arrayBuffer()
-      const buffer = Buffer.from(bytes)
-      const ext      = imageFile.name.split('.').pop()
+      const ext = imageFile.name.split('.').pop()
       const filename = `menu_${Date.now()}.${ext}`
-      const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
-      await mkdir(uploadDir, { recursive: true })
-      await writeFile(path.join(uploadDir, filename), buffer)
-      image_url = `/storage/menus/${filename}`
+
+      if (process.env.BLOB_READ_WRITE_TOKEN) {
+        if (menu.image_url && menu.image_url.includes('public.blob.vercel-storage.com')) {
+          await del(menu.image_url).catch(() => {})
+        }
+        const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
+        image_url = blob.url
+      } else {
+        if (process.env.VERCEL) {
+          return NextResponse.json({ success: false, message: 'Upload lokal tidak didukung di Vercel. Harap hubungkan Vercel Blob Storage di dashboard Vercel Anda.' }, { status: 400 })
+        }
+        if (menu.image_url && !menu.image_url.startsWith('http')) {
+          const oldPath = path.join(process.cwd(), 'public', menu.image_url)
+          if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
+        }
+        const bytes = await imageFile.arrayBuffer()
+        const buffer = Buffer.from(bytes)
+        const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
+        await mkdir(uploadDir, { recursive: true })
+        await writeFile(path.join(uploadDir, filename), buffer)
+        image_url = `/storage/menus/${filename}`
+      }
     }
 
     await db.update(menus).set({ category_id, name, description, price, image_url, is_available }).where(eq(menus.id, Number(id)))
@@ -65,8 +78,12 @@ export async function DELETE(
     const menu = menuRows[0]
 
     if (menu.image_url) {
-      const oldPath = path.join(process.cwd(), 'public', menu.image_url)
-      if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
+      if (menu.image_url.includes('public.blob.vercel-storage.com') && process.env.BLOB_READ_WRITE_TOKEN) {
+         await del(menu.image_url).catch(() => {})
+      } else if (!menu.image_url.startsWith('http')) {
+        const oldPath = path.join(process.cwd(), 'public', menu.image_url)
+        if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
+      }
     }
 
     await db.delete(menus).where(eq(menus.id, Number(id)))

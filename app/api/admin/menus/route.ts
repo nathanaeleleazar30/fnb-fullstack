@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { categories, menus } from '@/lib/schema'
 import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { put } from '@vercel/blob'
 
 export async function GET() {
   try {
@@ -34,14 +35,25 @@ export async function POST(request: NextRequest) {
 
     let image_url: string | null = null
     if (imageFile && imageFile.size > 0) {
-      const bytes  = await imageFile.arrayBuffer()
-      const buffer = Buffer.from(bytes)
-      const ext      = imageFile.name.split('.').pop()
+      const ext = imageFile.name.split('.').pop()
       const filename = `menu_${Date.now()}.${ext}`
-      const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
-      await mkdir(uploadDir, { recursive: true })
-      await writeFile(path.join(uploadDir, filename), buffer)
-      image_url = `/storage/menus/${filename}`
+
+      if (process.env.BLOB_READ_WRITE_TOKEN) {
+        // Gunakan Vercel Blob jika sudah disetting
+        const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
+        image_url = blob.url
+      } else {
+        // Fallback ke penyimpanan lokal (Hanya jalan di localhost)
+        if (process.env.VERCEL) {
+          return NextResponse.json({ success: false, message: 'Upload lokal tidak didukung di Vercel. Harap hubungkan Vercel Blob Storage di dashboard Vercel Anda.' }, { status: 400 })
+        }
+        const bytes  = await imageFile.arrayBuffer()
+        const buffer = Buffer.from(bytes)
+        const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
+        await mkdir(uploadDir, { recursive: true })
+        await writeFile(path.join(uploadDir, filename), buffer)
+        image_url = `/storage/menus/${filename}`
+      }
     }
 
     const [result] = await db.insert(menus).values({ category_id, name, description: description || null, price, image_url, is_available }).returning({ id: menus.id })
