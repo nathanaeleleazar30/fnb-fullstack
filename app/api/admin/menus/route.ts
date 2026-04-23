@@ -42,17 +42,18 @@ export async function POST(request: NextRequest) {
         // Gunakan Vercel Blob jika sudah disetting
         const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
         image_url = blob.url
-      } else if (process.env.VERCEL) {
-        // Jika di Vercel tapi belum ada Token Blob, abaikan gambar agar tidak error 500
-        console.warn('Vercel Blob belum disetting. Gambar diabaikan.')
       } else {
-        // Fallback ke penyimpanan lokal (Hanya jalan di localhost)
-        const bytes  = await imageFile.arrayBuffer()
-        const buffer = Buffer.from(bytes)
-        const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
-        await mkdir(uploadDir, { recursive: true })
-        await writeFile(path.join(uploadDir, filename), buffer)
-        image_url = `/storage/menus/${filename}`
+        // Fallback ke penyimpanan lokal
+        try {
+          const bytes  = await imageFile.arrayBuffer()
+          const buffer = Buffer.from(bytes)
+          const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
+          await mkdir(uploadDir, { recursive: true })
+          await writeFile(path.join(uploadDir, filename), buffer)
+          image_url = `/storage/menus/${filename}`
+        } catch (uploadErr) {
+          console.warn('Gagal upload gambar secara lokal (Vercel Read-Only FS). Mengabaikan gambar.', uploadErr)
+        }
       }
     }
 

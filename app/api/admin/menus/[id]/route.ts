@@ -38,19 +38,21 @@ export async function POST(
         }
         const blob = await put(`menus/${filename}`, imageFile, { access: 'public' })
         image_url = blob.url
-      } else if (process.env.VERCEL) {
-        console.warn('Vercel Blob belum disetting. Gambar diabaikan.')
       } else {
-        if (menu.image_url && !menu.image_url.startsWith('http')) {
-          const oldPath = path.join(process.cwd(), 'public', menu.image_url)
-          if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
+        try {
+          if (menu.image_url && !menu.image_url.startsWith('http')) {
+            const oldPath = path.join(process.cwd(), 'public', menu.image_url)
+            if (existsSync(oldPath)) await unlink(oldPath).catch(() => {})
+          }
+          const bytes = await imageFile.arrayBuffer()
+          const buffer = Buffer.from(bytes)
+          const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
+          await mkdir(uploadDir, { recursive: true })
+          await writeFile(path.join(uploadDir, filename), buffer)
+          image_url = `/storage/menus/${filename}`
+        } catch (uploadErr) {
+          console.warn('Gagal upload gambar secara lokal (Vercel Read-Only FS). Mengabaikan gambar.', uploadErr)
         }
-        const bytes = await imageFile.arrayBuffer()
-        const buffer = Buffer.from(bytes)
-        const uploadDir = path.join(process.cwd(), 'public', 'storage', 'menus')
-        await mkdir(uploadDir, { recursive: true })
-        await writeFile(path.join(uploadDir, filename), buffer)
-        image_url = `/storage/menus/${filename}`
       }
     }
 
